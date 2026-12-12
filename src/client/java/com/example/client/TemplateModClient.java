@@ -1,80 +1,42 @@
 package com.example.client;
 
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class TemplateModClient implements ClientModInitializer {
-    private static final List<Component> SECOND_CHAT = new ArrayList<>();
-    private static int captureFollowUp = 0;
+    public static ChatComponent secondChat;
 
-    private static boolean handleMessage(Component message) {
+    public static ChatComponent getSecondChat() {
+        if (secondChat == null) {
+            secondChat = new ChatComponent(Minecraft.getInstance());
+        }
+        return secondChat;
+    }
+
+    public static boolean isSecondChatMessage(Component message) {
         String raw = message.getString();
-        boolean matches = raw.startsWith("[HugoSMP]")
+        return raw.startsWith("[HugoSMP]")
                 || raw.startsWith("[Nachricht]")
                 || raw.startsWith("Nachricht ")
                 || raw.contains("Tropsi");
-
-        if (matches) {
-            addLine(message);
-            if (raw.startsWith("[HugoSMP]") && raw.contains("Teleportations-Anfrage")) {
-                captureFollowUp = 2;
-            }
-            return false;
-        }
-
-        if (captureFollowUp > 0) {
-            captureFollowUp--;
-            addLine(message);
-            return false;
-        }
-
-        return true;
     }
 
-    private static void addLine(Component message) {
-        SECOND_CHAT.add(0, message);
-        if (SECOND_CHAT.size() > 25) {
-            SECOND_CHAT.remove(SECOND_CHAT.size() - 1);
-        }
-    }
-
-    public static void renderSecondChat(GuiGraphics graphics) {
+    public static void renderSecondChatRight(GuiGraphics graphics, int tickCount, int mouseX, int mouseY, boolean focused) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui || SECOND_CHAT.isEmpty()) return;
-
         int screenWidth = mc.getWindow().getGuiScaledWidth();
-        int screenHeight = mc.getWindow().getGuiScaledHeight();
-        boolean chatOpen = mc.screen != null;
+        int chatWidth = getSecondChat().getWidth();
+        int offsetX = screenWidth - chatWidth - 12; // Schiebt den echten Chat exakt nach rechts unten
 
-        int width = 275;
-        int x = screenWidth - width - 4;
-        int y = screenHeight - 48;
-        int maxLines = chatOpen ? 18 : 8;
-        int drawnLines = 0;
-
-        for (int i = 0; i < SECOND_CHAT.size(); i++) {
-            List<FormattedCharSequence> wrapped = mc.font.split(SECOND_CHAT.get(i), width - 6);
-            for (int w = wrapped.size() - 1; w >= 0; w--) {
-                if (drawnLines >= maxLines) return;
-                graphics.fill(x - 2, y - 1, screenWidth - 4, y + 9, 0x80000000);
-                graphics.drawString(mc.font, wrapped.get(w), x, y, 0xFFFFFF, true);
-                y -= 10;
-                drawnLines++;
-            }
-        }
+        graphics.pose().pushMatrix();
+        graphics.pose().translate((float) offsetX, 0.0f);
+        getSecondChat().render(graphics, tickCount, mouseX - offsetX, mouseY, focused);
+        graphics.pose().popMatrix();
     }
 
     @Override
     public void onInitializeClient() {
-        SECOND_CHAT.add(Component.literal("§7[SecondChat] §aAktiv!"));
-        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || handleMessage(message));
-        ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signedMessage, sender, params, receptionTimestamp) -> handleMessage(message));
     }
 }
