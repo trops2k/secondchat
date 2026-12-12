@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ExampleClientMixin {
     @Inject(method = "renderChat", at = @At("TAIL"))
     private void renderSecondChat(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        TemplateModClient.renderSecondChat(graphics);
+        TemplateModClient.renderSecondChatRight(graphics, 0, 0, 0, false);
     }
 }
