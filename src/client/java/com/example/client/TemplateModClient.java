@@ -27,12 +27,12 @@ public class TemplateModClient implements ClientModInitializer {
     public static void renderSecondChatRight(GuiGraphics graphics, int tickCount, int mouseX, int mouseY, boolean focused) {
         Minecraft mc = Minecraft.getInstance();
         int screenWidth = mc.getWindow().getGuiScaledWidth();
-        int chatWidth = getSecondChat().getWidth();
-        int offsetX = screenWidth - chatWidth - 12; // Schiebt den echten Chat exakt nach rechts unten
+        int chatWidth = ChatComponent.getWidth(mc.options.chatWidth().get());
+        int offsetX = screenWidth - chatWidth - 12;
 
         graphics.pose().pushMatrix();
         graphics.pose().translate((float) offsetX, 0.0f);
-        getSecondChat().render(graphics, tickCount, mouseX - offsetX, mouseY, focused);
+        getSecondChat().render(graphics, mc.font, tickCount, mouseX - offsetX, mouseY, focused, false);
         graphics.pose().popMatrix();
     }
 
