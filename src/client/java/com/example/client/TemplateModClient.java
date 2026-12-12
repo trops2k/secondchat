@@ -2,8 +2,8 @@ package com.example.client;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -45,37 +45,36 @@ public class TemplateModClient implements ClientModInitializer {
         }
     }
 
+    public static void renderSecondChat(GuiGraphics graphics) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.hideGui || SECOND_CHAT.isEmpty()) return;
+
+        int screenWidth = mc.getWindow().getGuiScaledWidth();
+        int screenHeight = mc.getWindow().getGuiScaledHeight();
+        boolean chatOpen = mc.screen != null;
+
+        int width = 275;
+        int x = screenWidth - width - 4;
+        int y = screenHeight - 48;
+        int maxLines = chatOpen ? 18 : 8;
+        int drawnLines = 0;
+
+        for (int i = 0; i < SECOND_CHAT.size(); i++) {
+            List<FormattedCharSequence> wrapped = mc.font.split(SECOND_CHAT.get(i), width - 6);
+            for (int w = wrapped.size() - 1; w >= 0; w--) {
+                if (drawnLines >= maxLines) return;
+                graphics.fill(x - 2, y - 1, screenWidth - 4, y + 9, 0x80000000);
+                graphics.drawString(mc.font, wrapped.get(w), x, y, 0xFFFFFF, true);
+                y -= 10;
+                drawnLines++;
+            }
+        }
+    }
+
     @Override
     public void onInitializeClient() {
-        SECOND_CHAT.add(Component.literal("§7[SecondChat] §aBereit!"));
-
+        SECOND_CHAT.add(Component.literal("§7[SecondChat] §aAktiv!"));
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || handleMessage(message));
         ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signedMessage, sender, params, receptionTimestamp) -> handleMessage(message));
-
-        HudRenderCallback.EVENT.register((graphics, tickCounter) -> {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.options.hideGui || SECOND_CHAT.isEmpty()) return;
-
-            int screenWidth = mc.getWindow().getGuiScaledWidth();
-            int screenHeight = mc.getWindow().getGuiScaledHeight();
-            boolean chatOpen = mc.screen != null;
-
-            int width = 275;
-            int x = screenWidth - width - 4;
-            int y = screenHeight - 48;
-            int maxLines = chatOpen ? 18 : 8;
-            int drawnLines = 0;
-
-            for (int i = 0; i < SECOND_CHAT.size(); i++) {
-                List<FormattedCharSequence> wrapped = mc.font.split(SECOND_CHAT.get(i), width - 6);
-                for (int w = wrapped.size() - 1; w >= 0; w--) {
-                    if (drawnLines >= maxLines) return;
-                    graphics.fill(x - 2, y - 1, screenWidth - 4, y + 9, 0x80000000);
-                    graphics.drawString(mc.font, wrapped.get(w), x, y, 0xFFFFFF, true);
-                    y -= 10;
-                    drawnLines++;
-                }
-            }
-        });
     }
 }
