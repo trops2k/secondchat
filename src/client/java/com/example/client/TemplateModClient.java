@@ -20,7 +20,6 @@ public class TemplateModClient implements ClientModInitializer {
         String raw = message.getString();
         return raw.startsWith("[HugoSMP]")
                 || raw.startsWith("[Nachricht]")
-                || raw.startsWith("Nachricht ")
                 || raw.contains("Tropsi");
     }
 
