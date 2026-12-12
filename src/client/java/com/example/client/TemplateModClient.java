@@ -12,7 +12,6 @@ import java.util.List;
 
 public class TemplateModClient implements ClientModInitializer {
     private static final List<Component> SECOND_CHAT = new ArrayList<>();
-    private static final List<Long> TIMESTAMPS = new ArrayList<>();
     private static int captureFollowUp = 0;
 
     private static boolean handleMessage(Component message) {
@@ -25,7 +24,7 @@ public class TemplateModClient implements ClientModInitializer {
         if (matches) {
             addLine(message);
             if (raw.startsWith("[HugoSMP]") && raw.contains("Teleportations-Anfrage")) {
-                captureFollowUp = 2; // Nimmt "Annehmen" & "Ablehnen" direkt mit
+                captureFollowUp = 2;
             }
             return false;
         }
@@ -41,15 +40,15 @@ public class TemplateModClient implements ClientModInitializer {
 
     private static void addLine(Component message) {
         SECOND_CHAT.add(0, message);
-        TIMESTAMPS.add(0, System.currentTimeMillis());
         if (SECOND_CHAT.size() > 25) {
             SECOND_CHAT.remove(SECOND_CHAT.size() - 1);
-            TIMESTAMPS.remove(TIMESTAMPS.size() - 1);
         }
     }
 
     @Override
     public void onInitializeClient() {
+        SECOND_CHAT.add(Component.literal("§7[SecondChat] §aBereit!"));
+
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || handleMessage(message));
         ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signedMessage, sender, params, receptionTimestamp) -> handleMessage(message));
 
@@ -60,18 +59,14 @@ public class TemplateModClient implements ClientModInitializer {
             int screenWidth = mc.getWindow().getGuiScaledWidth();
             int screenHeight = mc.getWindow().getGuiScaledHeight();
             boolean chatOpen = mc.screen != null;
-            long now = System.currentTimeMillis();
 
-            int width = 275; // Breiteres Fenster wie im Screenshot
+            int width = 275;
             int x = screenWidth - width - 4;
             int y = screenHeight - 48;
-            int maxLines = chatOpen ? 18 : 10;
+            int maxLines = chatOpen ? 18 : 8;
             int drawnLines = 0;
 
             for (int i = 0; i < SECOND_CHAT.size(); i++) {
-                long age = now - TIMESTAMPS.get(i);
-                if (!chatOpen && age > 10000) break;
-
                 List<FormattedCharSequence> wrapped = mc.font.split(SECOND_CHAT.get(i), width - 6);
                 for (int w = wrapped.size() - 1; w >= 0; w--) {
                     if (drawnLines >= maxLines) return;
