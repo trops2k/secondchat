@@ -56,6 +56,12 @@ public class ChatComponentMixin {
             }
 
             @Override
+            public void accept(TextAlignment align, int x, int y, Parameters parameters, FormattedCharSequence text) {
+                Parameters shifted = parameters.withPose(parameters.pose().translate((float) offsetX, (float) offsetY, new Matrix3x2f()));
+                collector.accept(align, x + offsetX, y + offsetY, shifted, text);
+            }
+
+            @Override
             public void acceptScrolling(Component text, int centerX, int minX, int maxX, int minY, int maxY, Parameters parameters) {
                 Parameters shifted = parameters.withPose(parameters.pose().translate((float) offsetX, (float) offsetY, new Matrix3x2f()));
                 collector.acceptScrolling(text, centerX + offsetX, minX + offsetX, maxX + offsetX, minY + offsetY, maxY + offsetY, shifted);
