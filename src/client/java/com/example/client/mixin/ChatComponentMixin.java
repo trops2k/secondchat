@@ -16,9 +16,12 @@ public class ChatComponentMixin {
     private void redirectToSecondChat(Component message, MessageSignature signature, GuiMessageTag tag, CallbackInfo ci) {
         if ((Object) this == TemplateModClient.getSecondChat()) return;
 
-        if (TemplateModClient.isSecondChatMessage(message)) {
+        TemplateModClient.FilterRule rule = TemplateModClient.findMatchingRule(message);
+        if (rule != null) {
             TemplateModClient.getSecondChat().addMessage(message, signature, tag);
-            ci.cancel();
+            if (rule.hideInMain) {
+                ci.cancel();
+            }
         }
     }
 }
