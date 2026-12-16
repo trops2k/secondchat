@@ -6,6 +6,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Style;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -27,9 +28,9 @@ public class ChatScreenMixin {
         int offsetY = TemplateModClient.getComputedOffsetY();
         int chatW = ChatComponent.getWidth(mc.options.chatWidth().get());
 
-        if (event.x() >= offsetX && event.x() <= offsetX + chatW) {
-            boolean handled = TemplateModClient.getSecondChat().handleChatQueueClicked(event.x() - offsetX, event.y() - offsetY);
-            if (handled) {
+        if (event.x() >= offsetX && event.x() <= offsetX + chatW && event.button() == 0) {
+            Style style = TemplateModClient.getSecondChat().getClickedComponentStyleAt(event.x() - offsetX, event.y() - offsetY);
+            if (style != null && ((ChatScreen) (Object) this).handleComponentClicked(style)) {
                 cir.setReturnValue(true);
             }
         }
