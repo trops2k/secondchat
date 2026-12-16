@@ -26,7 +26,7 @@ public class TemplateModClient implements ClientModInitializer {
     static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     static final Path FOLDER_PATH = resolveDesktopFolder();
     static final Path CFG_PATH = FOLDER_PATH.resolve("config.json");
-    static Config CFG = new Config();
+    public static Config CFG = new Config();
 
     public static ChatComponent secondChat;
     private KeyMapping menuKey;
@@ -109,7 +109,7 @@ public class TemplateModClient implements ClientModInitializer {
         });
     }
 
-    static void loadConfig() {
+    public static void loadConfig() {
         try {
             if (Files.exists(CFG_PATH)) {
                 Config loaded = GSON.fromJson(Files.readString(CFG_PATH), Config.class);
@@ -128,14 +128,14 @@ public class TemplateModClient implements ClientModInitializer {
         saveConfig();
     }
 
-    static void saveConfig() {
+    public static void saveConfig() {
         try {
             Files.createDirectories(FOLDER_PATH);
             Files.writeString(CFG_PATH, GSON.toJson(CFG));
         } catch (Exception ignored) {}
     }
 
-    enum MatchType {
+    public enum MatchType {
         STARTS_WITH("StartsWith"),
         CONTAINS("Contains"),
         ENDS_WITH("EndsWith");
@@ -149,14 +149,14 @@ public class TemplateModClient implements ClientModInitializer {
         }
     }
 
-    static final class FilterRule {
-        String name;
-        MatchType matchType;
-        String text;
-        boolean hideInMain;
-        boolean enabled;
+    public static final class FilterRule {
+        public String name;
+        public MatchType matchType;
+        public String text;
+        public boolean hideInMain;
+        public boolean enabled;
 
-        FilterRule(String name, MatchType matchType, String text, boolean hideInMain, boolean enabled) {
+        public FilterRule(String name, MatchType matchType, String text, boolean hideInMain, boolean enabled) {
             this.name = name;
             this.matchType = matchType;
             this.text = text;
@@ -165,11 +165,11 @@ public class TemplateModClient implements ClientModInitializer {
         }
     }
 
-    static final class Config {
-        boolean enabled = true;
-        boolean renderWhenClosed = true;
-        int offsetX = Integer.MIN_VALUE;
-        int offsetY = 0;
-        List<FilterRule> rules = new ArrayList<>();
+    public static final class Config {
+        public boolean enabled = true;
+        public boolean renderWhenClosed = true;
+        public int offsetX = Integer.MIN_VALUE;
+        public int offsetY = 0;
+        public List<FilterRule> rules = new ArrayList<>();
     }
 }
