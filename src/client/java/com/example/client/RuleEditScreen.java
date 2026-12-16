@@ -27,20 +27,20 @@ public class RuleEditScreen extends Screen {
     @Override
     protected void init() {
         int cx = this.width / 2;
-        int y = 38;
+        int y = 36;
 
         this.nameBox = new EditBox(this.font, cx - 120, y, 240, 18, Component.literal("Profilname"));
         this.nameBox.setMaxLength(32);
         this.nameBox.setValue(this.rule.name);
         this.nameBox.setHint(Component.literal("z.B. Server-Meldungen"));
         this.addRenderableWidget(this.nameBox);
-        y += 32;
+        y += 28;
 
         this.addRenderableWidget(Button.builder(Component.literal("Typ: " + this.matchType.label()), btn -> {
             this.matchType = this.matchType.next();
             btn.setMessage(Component.literal("Typ: " + this.matchType.label()));
         }).bounds(cx - 120, y, 240, 20).build());
-        y += 28;
+        y += 36;
 
         this.textBox = new EditBox(this.font, cx - 120, y, 240, 18, Component.literal("Filtertext"));
         this.textBox.setMaxLength(80);
@@ -85,7 +85,7 @@ public class RuleEditScreen extends Screen {
         super.render(g, mouseX, mouseY, partialTick);
         int cx = this.width / 2;
         g.drawCenteredString(this.font, this.title, cx, 10, 0xFFFFFFFF);
-        g.drawString(this.font, "Profilname:", cx - 120, 27, 0xFFCCCCCC);
-        g.drawString(this.font, "Suchwort / Präfix:", cx - 120, 87, 0xFFCCCCCC);
+        g.drawString(this.font, "Profilname:", cx - 120, 25, 0xFFCCCCCC);
+        g.drawString(this.font, "Suchwort / Präfix:", cx - 120, 89, 0xFFCCCCCC);
     }
 }
