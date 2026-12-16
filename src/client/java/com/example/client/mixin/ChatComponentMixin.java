@@ -2,6 +2,8 @@ package com.example.client.mixin;
 
 import com.example.client.TemplateModClient;
 import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
@@ -23,5 +25,39 @@ public class ChatComponentMixin {
                 ci.cancel();
             }
         }
+    }
+
+    @Inject(method = "captureClickableText", at = @At("TAIL"))
+    private void captureSecondChatClicks(ActiveTextCollector collector, int height, int tickCount, boolean focused, CallbackInfo ci) {
+        if ((Object) this == TemplateModClient.getSecondChat() || !TemplateModClient.CFG.enabled) return;
+
+        Minecraft mc = Minecraft.getInstance();
+        int offsetX = TemplateModClient.getComputedOffsetX(mc);
+        int offsetY = TemplateModClient.getComputedOffsetY();
+
+        ActiveTextCollector shiftedCollector = new ActiveTextCollector() {
+            @Override
+            public Parameters defaultParameters() {
+                Parameters p = collector.defaultParameters();
+                return p.withPose(p.pose().translate((float) offsetX, (float) offsetY, new org.joml.Matrix3x2f()));
+            }
+
+            @Override
+            public void accept(HorizontalAlignment align, int x, int y, Component text) {
+                collector.accept(align, x + offsetX, y + offsetY, text);
+            }
+
+            @Override
+            public void accept(HorizontalAlignment align, int x, int y, net.minecraft.util.FormattedCharSequence text) {
+                collector.accept(align, x + offsetX, y + offsetY, text);
+            }
+
+            @Override
+            public void acceptScrolling(Component text, int minX, int maxX, int minY, int maxY) {
+                collector.acceptScrolling(text, minX + offsetX, maxX + offsetX, minY + offsetY, maxY + offsetY);
+            }
+        };
+
+        TemplateModClient.getSecondChat().captureClickableText(shiftedCollector, height, tickCount, focused);
     }
 }
