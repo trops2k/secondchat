@@ -6,10 +6,11 @@ import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Style;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -17,11 +18,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin {
-    @Shadow
-    private boolean handleComponentClicked(Style style, boolean isHover) {
-        return false;
-    }
-
     @Inject(method = "render", at = @At("TAIL"))
     private void renderSecondChatOpen(GuiGraphics graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         TemplateModClient.renderSecondChatRight(graphics, Minecraft.getInstance().gui.getGuiTicks(), mouseX, mouseY, true);
@@ -39,11 +35,24 @@ public abstract class ChatScreenMixin {
         if (event.x() >= offsetX && event.x() <= offsetX + chatW) {
             int localX = (int) (event.x() - offsetX);
             int localY = (int) (event.y() - offsetY);
+            int focusedHeight = ChatComponent.getHeight(mc.options.chatHeightFocused().get());
+
             ActiveTextCollector.ClickableStyleFinder finder = new ActiveTextCollector.ClickableStyleFinder(mc.font, localX, localY);
-            TemplateModClient.getSecondChat().captureClickableText(finder, mc.getWindow().getGuiScaledHeight(), mc.gui.getGuiTicks(), true);
+            TemplateModClient.getSecondChat().captureClickableText(finder, focusedHeight, mc.gui.getGuiTicks(), true);
             Style style = finder.result();
-            if (style != null) {
-                this.handleComponentClicked(style, true);
+
+            if (style != null && style.getClickEvent() != null) {
+                ClickEvent clickEvent = style.getClickEvent();
+                if (clickEvent instanceof ClickEvent.RunCommand(String command)) {
+                    String cmd = command.startsWith("/") ? command.substring(1) : command;
+                    if (mc.player != null && mc.player.connection != null) {
+                        mc.player.connection.sendCommand(cmd);
+                    }
+                    mc.setScreen(null);
+                    cir.setReturnValue(true);
+                    return;
+                }
+                Screen.defaultHandleClickEvent(clickEvent, mc, (Screen) (Object) this);
                 cir.setReturnValue(true);
             }
         }
