@@ -9,13 +9,19 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Style;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ChatScreen.class)
-public class ChatScreenMixin {
+public abstract class ChatScreenMixin {
+    @Shadow
+    private boolean handleComponentClicked(Style style, boolean isHover) {
+        return false;
+    }
+
     @Inject(method = "render", at = @At("TAIL"))
     private void renderSecondChatOpen(GuiGraphics graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         TemplateModClient.renderSecondChatRight(graphics, Minecraft.getInstance().gui.getGuiTicks(), mouseX, mouseY, true);
@@ -38,7 +44,7 @@ public class ChatScreenMixin {
                     if (m.getReturnType() == Style.class && m.getParameterCount() == 2) {
                         m.setAccessible(true);
                         Style style = (Style) m.invoke(chat, localX, localY);
-                        if (style != null && ((ChatScreen) (Object) this).handleComponentClicked(style, true)) {
+                        if (style != null && this.handleComponentClicked(style, true)) {
                             cir.setReturnValue(true);
                             return;
                         }
