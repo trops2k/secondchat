@@ -104,7 +104,7 @@ public class SecondChatMoveScreen extends Screen {
         g.fill(b[0], b[1], b[0] + 2, b[3], 0xFF33FF88);
         g.fill(b[2] - 2, b[1], b[2], b[3], 0xFF33FF88);
 
-        g.drawString(this.font, "§a§lSecond-Chat Vorschau (Hier ziehen!)", b[0] + 6, b[1] + 8, 0xFFFFFFFF);
+        g.drawString(this.font, "§a§lSecondChat by Tropsi §7(Hier ziehen!)", b[0] + 6, b[1] + 8, 0xFFFFFFFF);
         g.drawString(this.font, "§7[HugoSMP] Beispiel-Nachricht...", b[0] + 6, b[1] + 24, 0xFFFFFFFF);
         g.drawString(this.font, "§7[Nachricht] Hey Tropsi!", b[0] + 6, b[1] + 36, 0xFFFFFFFF);
         g.drawString(this.font, "§ePosition: X=" + this.tempX + " | Y-Versatz=" + this.tempY, b[0] + 6, b[3] - 14, 0xFFFFFF55);
