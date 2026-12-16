@@ -9,6 +9,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,7 +18,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ChatScreen.class)
-public abstract class ChatScreenMixin {
+public abstract class ChatScreenMixin extends Screen {
+    protected ChatScreenMixin(Component title) {
+        super(title);
+    }
+
     @Inject(method = "render", at = @At("TAIL"))
     private void renderSecondChatOpen(GuiGraphics graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         TemplateModClient.renderSecondChatRight(graphics, Minecraft.getInstance().gui.getGuiTicks(), mouseX, mouseY, true);
@@ -52,7 +57,7 @@ public abstract class ChatScreenMixin {
                     cir.setReturnValue(true);
                     return;
                 }
-                Screen.defaultHandleClickEvent(clickEvent, mc, (Screen) (Object) this);
+                defaultHandleClickEvent(clickEvent, mc, this);
                 cir.setReturnValue(true);
             }
         }
