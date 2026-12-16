@@ -46,6 +46,11 @@ public class ChatComponentMixin {
             }
 
             @Override
+            public void defaultParameters(Parameters parameters) {
+                collector.defaultParameters(parameters);
+            }
+
+            @Override
             public void accept(TextAlignment align, int x, int y, Component text) {
                 collector.accept(align, x + offsetX, y + offsetY, text);
             }
