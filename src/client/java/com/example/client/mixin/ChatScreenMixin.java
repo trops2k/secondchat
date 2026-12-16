@@ -1,6 +1,7 @@
 package com.example.client.mixin;
 
 import com.example.client.TemplateModClient;
+import java.lang.reflect.Method;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
@@ -29,10 +30,21 @@ public class ChatScreenMixin {
         int chatW = ChatComponent.getWidth(mc.options.chatWidth().get());
 
         if (event.x() >= offsetX && event.x() <= offsetX + chatW && event.button() == 0) {
-            Style style = TemplateModClient.getSecondChat().getClickedComponentStyleAt(event.x() - offsetX, event.y() - offsetY);
-            if (style != null && ((ChatScreen) (Object) this).handleComponentClicked(style)) {
-                cir.setReturnValue(true);
-            }
+            try {
+                ChatComponent chat = TemplateModClient.getSecondChat();
+                double localX = event.x() - offsetX;
+                double localY = event.y() - offsetY;
+                for (Method m : ChatComponent.class.getDeclaredMethods()) {
+                    if (m.getReturnType() == Style.class && m.getParameterCount() == 2) {
+                        m.setAccessible(true);
+                        Style style = (Style) m.invoke(chat, localX, localY);
+                        if (style != null && ((ChatScreen) (Object) this).handleComponentClicked(style, true)) {
+                            cir.setReturnValue(true);
+                            return;
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
         }
     }
 
