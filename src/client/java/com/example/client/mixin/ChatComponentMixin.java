@@ -4,9 +4,12 @@ import com.example.client.TemplateModClient;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ActiveTextCollector;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
+import net.minecraft.util.FormattedCharSequence;
+import org.joml.Matrix3x2f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -39,22 +42,23 @@ public class ChatComponentMixin {
             @Override
             public Parameters defaultParameters() {
                 Parameters p = collector.defaultParameters();
-                return p.withPose(p.pose().translate((float) offsetX, (float) offsetY, new org.joml.Matrix3x2f()));
+                return p.withPose(p.pose().translate((float) offsetX, (float) offsetY, new Matrix3x2f()));
             }
 
             @Override
-            public void accept(HorizontalAlignment align, int x, int y, Component text) {
+            public void accept(TextAlignment align, int x, int y, Component text) {
                 collector.accept(align, x + offsetX, y + offsetY, text);
             }
 
             @Override
-            public void accept(HorizontalAlignment align, int x, int y, net.minecraft.util.FormattedCharSequence text) {
+            public void accept(TextAlignment align, int x, int y, FormattedCharSequence text) {
                 collector.accept(align, x + offsetX, y + offsetY, text);
             }
 
             @Override
-            public void acceptScrolling(Component text, int minX, int maxX, int minY, int maxY) {
-                collector.acceptScrolling(text, minX + offsetX, maxX + offsetX, minY + offsetY, maxY + offsetY);
+            public void acceptScrolling(Component text, int centerX, int minX, int maxX, int minY, int maxY, Parameters parameters) {
+                Parameters shifted = parameters.withPose(parameters.pose().translate((float) offsetX, (float) offsetY, new Matrix3x2f()));
+                collector.acceptScrolling(text, centerX + offsetX, minX + offsetX, maxX + offsetX, minY + offsetY, maxY + offsetY, shifted);
             }
         };
 
