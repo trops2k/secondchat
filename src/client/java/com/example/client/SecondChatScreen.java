@@ -14,9 +14,10 @@ public class SecondChatScreen extends Screen {
     private int scrollOffset = 0;
 
     public SecondChatScreen(Screen parent) {
-        super(Component.literal("Second-Chat Einstellungen & Profile"));
+        super(Component.literal("SecondChat by Tropsi"));
         this.parent = parent;
     }
+
 
     @Override
     protected void init() {
