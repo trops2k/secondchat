@@ -42,12 +42,14 @@ public class ChatComponentMixin {
             @Override
             public Parameters defaultParameters() {
                 Parameters p = collector.defaultParameters();
-                return p.withPose(p.pose().translate((float) offsetX, (float) offsetY, new Matrix3x2f()));
+                Matrix3x2f shiftedPose = new Matrix3x2f(p.pose()).translate((float) offsetX, (float) offsetY);
+                return p.withPose(shiftedPose);
             }
 
             @Override
             public void defaultParameters(Parameters parameters) {
-                collector.defaultParameters(parameters);
+                Matrix3x2f shiftedPose = new Matrix3x2f(parameters.pose()).translate((float) offsetX, (float) offsetY);
+                collector.defaultParameters(parameters.withPose(shiftedPose));
             }
 
             @Override
@@ -62,14 +64,14 @@ public class ChatComponentMixin {
 
             @Override
             public void accept(TextAlignment align, int x, int y, Parameters parameters, FormattedCharSequence text) {
-                Parameters shifted = parameters.withPose(parameters.pose().translate((float) offsetX, (float) offsetY, new Matrix3x2f()));
-                collector.accept(align, x + offsetX, y + offsetY, shifted, text);
+                Matrix3x2f shiftedPose = new Matrix3x2f(parameters.pose()).translate((float) offsetX, (float) offsetY);
+                collector.accept(align, x + offsetX, y + offsetY, parameters.withPose(shiftedPose), text);
             }
 
             @Override
             public void acceptScrolling(Component text, int centerX, int minX, int maxX, int minY, int maxY, Parameters parameters) {
-                Parameters shifted = parameters.withPose(parameters.pose().translate((float) offsetX, (float) offsetY, new Matrix3x2f()));
-                collector.acceptScrolling(text, centerX + offsetX, minX + offsetX, maxX + offsetX, minY + offsetY, maxY + offsetY, shifted);
+                Matrix3x2f shiftedPose = new Matrix3x2f(parameters.pose()).translate((float) offsetX, (float) offsetY);
+                collector.acceptScrolling(text, centerX + offsetX, minX + offsetX, maxX + offsetX, minY + offsetY, maxY + offsetY, parameters.withPose(shiftedPose));
             }
         };
 
